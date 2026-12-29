@@ -1,31 +1,58 @@
-# Honest Tape：測試方法
+# Honest Tape — Methodology & Preregistered Ledger
 
-**用十幾年數據、扣真實成本，測你喺 YouTube 見到嘅交易策略，結果點都照講。**
+> Language: **English (Primary)** · [繁體中文（廣東話）](methodology.zh-HK.md)
 
-呢個 repo 係 YouTube 頻道 Honest Tape 嘅公開方法同預先登記紀錄。每集片嘅判決都根據呢度嘅規則。
+**Testing YouTube trading strategies · 15+ years of data · real costs**
 
-| 檔案 | 內容 |
-| --- | --- |
-| [`methodology.md`](methodology.md) | 測試方法：七個陷阱、三個判決、我哋做唔到嘅嘢 |
-| [`retest/process.md`](retest/process.md) | 重測系列流程：人手關卡、數據時期、成本、評估、判決門檻 |
-| [`retest/plan_template.md`](retest/plan_template.md) | 每集預先登記模板 |
-| [`retest/series_ledger.md`](retest/series_ledger.md) | 系列帳簿：每個測過嘅策略、變體數、累計試驗數；KO 嘅都唔刪 |
-| [`assets/`](assets/) | 方法片「100 單」模擬嘅圖同數字 |
+This repository holds the public testing framework, preregistration templates, and audit ledger for [Honest Tape](https://www.youtube.com/@HonestTape). Every episode verdict is governed strictly by the rules published here.
 
-## 點樣證明「先寫、後跑」
-每集嘅測試計劃（規則、變體、合格標準、預測）都會喺跑結果**之前** commit 入呢個 repo。
-GitHub 上面嘅 commit 時間就係紀錄；之後只可以補上結果同「修 bug 紀錄」，唔可以改規則。
+| File | Description |
+| :--- | :--- |
+| [`methodology.md`](methodology.md) | Full testing framework (v3): seven common traps, three verdicts, and explicit limits |
+| [`methodology.zh-HK.md`](methodology.zh-HK.md) | Original Cantonese edition (v3, preserved) |
+| [`retest/series_ledger.md`](retest/series_ledger.md) | Published English channel audit ledger + HSI retest cumulative trial counter |
+| [`retest/process.md`](retest/process.md) | Retest series workflow, human review gates (A–F), data splits, and cost rules |
+| [`retest/plan_template.md`](retest/plan_template.md) | Preregistration template committed before running any backtest |
+| [`assets/`](assets/) | Figures and simulation data (`stats.json`) for the 100-trade luck demonstration |
 
-## 三個判決
-| 判決 | 意思 |
-| --- | --- |
-| **KO** | 冇 edge：贏唔到隨機入場，或者只係「試得多」嘅運氣 |
-| **判數輸** | 有 edge，但扣真實成本之後冇錢賺 |
-| **企得住** | 開發期、驗證期都合格，再扣成本過埋 holdout（三關順序過晒） |
+## How We Prove Preregistration
 
-開發同驗證過咗、未用 holdout 嘅狀態叫「等 holdout」，唔係判決。詳細見 [`methodology.md`](methodology.md) 第 8 節。
+Every test plan (rules, variants, pass thresholds, and falsifiable predictions) is committed to Git **before** running on historical data. The commit hash and timestamp verify that rules were written first; after results are generated, only the **Results** and **Bug-Fix Log** sections may be updated — never the rules.
 
-## 免責
-所有內容係教育用途，唔構成投資建議。只測試公開講過嘅規則，唔評論任何人。
+## Our Three Verdicts
 
-文字內容以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權：可以轉載、改編，註明出處「Honest Tape」即可。
+| Verdict | Meaning |
+| :--- | :--- |
+| **KO** | No demonstrated edge: fails to beat random entry before costs, or falls within multiple-testing luck |
+| **Eaten by costs** | Real edge before costs, erased by realistic commissions and slippage |
+| **Holds up** | Clears development, validation (if applicable), and a locked holdout in order after real costs |
+
+Strategies that pass development (and validation) before the holdout is opened carry the status **"Awaiting holdout"** — not a verdict. See [`methodology.md`](methodology.md) §8.
+
+## Recent Published Audits
+
+| Episode | Strategy | Market & Window | Verdict | Watch |
+| :--- | :--- | :--- | :--- | :--- |
+| `EP00` | Why Profitable Backtests Lie | Simulation (10,000 × 100 trades) | Methodology | [YouTube](https://youtu.be/iAk9l2LG4jo) |
+| `EP01` | 5-Min Opening Range Breakout | NQ / ES / YM / RTY (2010–2024) | **Eaten by costs** | [YouTube](https://youtu.be/COsmfG6nvgY) |
+| `EP03` | Liquidity Sweep (PDHL → Asia) | NQ / ES (2010–2024) | **KO** | [YouTube](https://youtu.be/0teO5nG_ONk) |
+| `EP04` | Larry Connors' RSI(2) | US Index Futures (2010–2024) | **KO** *(beta)* | [YouTube](https://youtu.be/XjTAti2RsJU) |
+| `RT-01` | 5-Min VWAP Wick Pullback | NQ / ES (2010–2024) | **KO** | [YouTube](https://youtu.be/jERcW1kUODI) |
+| `RT-02` | "Four Lines" (1H Swing S/R) | NQ / ES / YM / RTY (2010–2024) | **Eaten by costs** | [Shorts](https://youtu.be/elxura8EnEk) |
+| `RT-03` | TQQQ 200-Day Moving Average | NDX / TQQQ (1986–2024) | **KO** *(3 gates)* | [YouTube](https://youtu.be/zXtVZlYCc2c) |
+| `EP05` | Covered Calls & The Wheel | Cboe Indexes (1990–2026) | **KO** | Scheduled `2026-12-31` |
+
+Full metrics, scopes, and multiple-testing accounting: [`retest/series_ledger.md`](retest/series_ledger.md).
+
+## Free Interactive Tools
+
+- **100-Trade Luck Simulator & Backtest Checker:** [honest-tape.github.io/tools/sim100/](https://honest-tape.github.io/tools/sim100/)
+- **Pattern Record Card (Hammer Preview):** [honest-tape.github.io/tools/patterns/hammer.html](https://honest-tape.github.io/tools/patterns/hammer.html)
+
+## Disclaimer & License
+
+For education only. Not investment advice. Backtests do not guarantee future results.  
+We test publicly stated rules — not individuals.  
+We never DM you, run investment groups, or take money to trade for you.
+
+Text content is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — free to share and adapt with attribution to **Honest Tape**.

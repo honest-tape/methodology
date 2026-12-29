@@ -1,67 +1,66 @@
-# RT-NN：<策略名>（恒指重測，預先登記）
+# RT-NN: `<Strategy Name>` (HSI Retest — Preregistration)
 
-寫於 YYYY-MM-DD，喺跑任何結果之前寫。規則、變體、合格標準、預測喺下面定死；
-睇完結果唔准改規則或者調參，發現 bug 只修 bug（要我確認），寫入最尾「修 bug 紀錄」。
-流程同預設標準：[`process.md`](process.md)。
+Written `YYYY-MM-DD`, **before** running any test on historical data. Rules, variants, pass thresholds, and predictions are frozen below; do not change rules or tune parameters after viewing results. Confirmed bugs require human review and are recorded in the **Bug-Fix Log**.  
+Workflow and default thresholds: [`process.md`](process.md).
 
 ---
 
-## 0. 來源
-* 原片：<頻道>，<片名>，<連結>，<上載日期>；睇片日期：YYYY-MM-DD。
-* 原片市場 / 時間框架：<例如 EURUSD 15 分鐘>。
-* 原片聲稱結果（轉述，唔抄原文）：<例如 100 單，勝率 X%>。
-* 呢集只測原片講過嘅規則；我哋嘅詮釋喺第 2 節講明。
+## 0. Source
+- **Original video:** `<Channel>`, `<Title>`, `<URL>`, `<Upload Date>` (reviewed `YYYY-MM-DD`).
+- **Original market / timeframe:** `<e.g., EURUSD 15m>`.
+- **Claimed result (paraphrased):** `<e.g., 100 trades, X% win rate>`.
+- Scope: Tests only the publicly stated rules; interpretations are declared explicitly in §2.
 
-## 1. 規則（明確部分）
-| 項目 | 原片講法（轉述） | 我哋寫法 |
-|---|---|---|
-| 指標 / 參數 | | |
-| 入場（好倉） | | |
-| 入場（淡倉） | | |
-| 止蝕 | | |
-| 目標 / 出場 | | |
-| 最長持有 | | |
-| 執行價 | | 訊號日收市後，下一日開市 |
+## 1. Rules (Explicit)
+| Item | Source Claim (Paraphrased) | Mechanical Coding |
+| :--- | :--- | :--- |
+| Indicators / parameters | | |
+| Long entry | | |
+| Short entry | | |
+| Stop-loss | | |
+| Target / exit | | |
+| Max holding period | | |
+| Execution price | | Next bar open after signal close |
 
-## 2. 含糊位同變體（閘 A：人手拍板）
-| # | 含糊位 | 寫法 a | 寫法 b | 寫法 c | 決定 |
-|---|---|---|---|---|---|
+## 2. Ambiguities & Variants (Gate A — Human Sign-Off)
+| # | Ambiguity | Option A | Option B | Option C | Decision |
+| :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | | | | | |
 
-* 全部變體 = 第 2 節組合數 × 方向 = **N 個**，全部計入多重測試同系列帳簿。
-* 主變體（最貼原意）：<標明>。報告會分開報主變體同全部變體。
+- **Total variants:** combinations × directions = **`N`** (all counted toward multiple testing & [`series_ledger.md`](series_ledger.md)).
+- **Primary variant (closest to source intent):** `<specify>`. Report primary and full family separately.
 
-## 3. 數據同時期
-* 恒指日線（Yahoo `^HSI`）：dev 1987-01 至 2012-12；val 2013-01 至 2019-12（dev 合格 + 人手解鎖先跑）；holdout 2020 起鎖住。
-* 原市場對照（如適用）：<ES / NQ dev 2010-06 至 2020-12，描述性>。
-* 數據閘：OHLC 不合理日子 ≤ 0.5%；冇真開市價嘅日子點處理：<寫低>。
-* 要付費數據：<冇 / 有，報價 $X，確認日期>。
+## 3. Data & Splits
+- **HSI daily (`^HSI`):** `dev` `1987-01` – `2012-12` · `val` `2013-01` – `2019-12` (Gate D) · `holdout` `2020-01` onward (locked).
+- **Source-market reference (optional):** `<ES / NQ dev 2010-06 – 2020-12, descriptive>`.
+- **Data quality gate:** Invalid OHLC bars `≤ 0.5%`; missing-open handling: `<specify>`.
+- **Paid data required:** `<No / Yes — quote $X, approved YYYY-MM-DD>`.
 
-## 4. 成本
-* 恒指經 2800，每邊約 0.109%（`patterns.trading.cost_side("HSI", …)`）；敏感度 0、0.5×、2×。
-* 其他：<如用期貨，寫券商、每張每邊收費、tick>。
+## 4. Costs
+- **HSI via `2800.HK`:** ~`0.109%` per side; sensitivities: `0×`, `0.5×`, `2×`.
+- **Other (if futures):** `<broker, commission/side, exchange fees, 1-tick slippage>`.
 
-## 5. 評估
-* 照 `process.md` 第 4 節：交易表現、隨機基準（1,000 次）、一直持有對照、「100 單」分佈、多重測試（該集家族 + 系列累計家族）。
-* 系列累計試驗數（計入呢集之前）：<M>；計入之後：<M + N>。
+## 5. Evaluation
+- Per `process.md` §4: trade stats, 1,000 matched random entries, buy-and-hold, 100-trade range, and episode + cumulative series multiple testing.
+- Cumulative series trials before this episode: **`M`**; after: **`M + N`**.
 
-## 6. 合格標準
-* dev：照 `process.md` 第 5 節預設 / <如收緊，寫低>。
-* val：同上。
-* 判決對應：KO / 判數輸 / 過咗 dev（未判）/ 等 holdout。單集唔可以判「企得住」。
+## 6. Pass / Fail Criteria
+- **`dev`:** `process.md` §5 defaults (or stricter: `<specify>`).
+- **`val`:** `process.md` §5 defaults (or stricter: `<specify>`).
+- **Verdict mapping:** `KO` / `Eaten by costs` / `Passed dev (pending)` / `Awaiting holdout`. Never call `Holds up` on a single episode before holdout.
 
-## 7. 預測（寫低，可以被推翻）
-1. 未扣成本「策略 − 隨機」t：<預測>
-2. 扣成本後：<預測>
-3. 原片聲稱 vs 恒指：<預測>
-4. 判決：<預測>
+## 7. Predictions (Falsifiable — Written Before Running)
+1. Gross `Strategy − Random` `t`: `<prediction>`
+2. Net after costs: `<prediction>`
+3. Source claim vs. HSI: `<prediction>`
+4. Expected verdict: `<prediction>`
 
-## 8. 輸出
-* 結果寫返呢份「結果」，更新 [`series_ledger.md`](series_ledger.md)。
-* 片：<連結，出片後補上>。
+## 8. Outputs
+- Append results below and update [`series_ledger.md`](series_ledger.md).
+- Episode link: `<add after publishing>`.
 
-## 修 bug 紀錄
-* （冇）
+## Bug-Fix Log
+- *(None)*
 
-## 結果
-* （未跑）
+## Results
+- *(Not yet run)*
